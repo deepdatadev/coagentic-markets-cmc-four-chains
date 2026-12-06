@@ -4,7 +4,9 @@
 
 Built for the **CoinMarketCap API Hackathon, Round 2** (December 2026) by **CoAgentic Catfooding**, the team behind Catfooding, winner of the CoinMarketCap × Atlas track at BNB Hack Bangkok (Nov 2026). It runs on the CoAgentic Markets engine.
 
-**Live:** https://tv.coagentic.markets/api/public/cmc-chains (public JSON, no key needed, refreshed every minute)
+**Live page:** https://coagentic.markets/research/chains
+
+**Live JSON:** https://tv.coagentic.markets/api/public/cmc-chains (public, no key needed, refreshed every minute)
 
 ## What it does
 
@@ -27,6 +29,7 @@ It then checks each token against the real share price and US market hours and g
 - **REFUSE:** priced too far from the real share, the CMC prices disagree, too little liquidity to get out, or a reading is missing or stale.
 - **WAIT:** every check passes, but the real share isn't trading (nights, weekends, holidays), so a fair price can't be proven yet.
 - **WATCH:** fairly priced, the CMC prices agree, and there is enough liquidity to get out.
+- **NO_DATA:** CoinMarketCap has no live DEX coverage of the token on that chain (no DEX price, a DEX price over 7 days old, or under $1k in pools). A gap in the data, kept apart from REFUSE so it never reads as a market call.
 
 Each stock also carries `fairOn` (the chains where it reads WATCH) and `closest` (the chain priced nearest the real share). Each verdict lists its checks, so a reader can see why.
 
@@ -60,7 +63,7 @@ Reused from the BNB Chain lane we built for BNB Hack Bangkok (already public in 
 
 ## Known gap: X Layer
 
-CoinMarketCap's DEX data has almost nothing for X Layer: close to $0 liquidity and old or missing prices. So every X Layer stock reads **REFUSE**. That's a gap in CMC's coverage, not a reading of the market. Our own X Layer reads, through other sources, show live pools. We'd like to see CMC's DEX coverage of X Layer grow.
+CoinMarketCap's DEX data has almost nothing for X Layer: close to $0 liquidity and old or missing prices. So every X Layer stock reads **NO_DATA**: a gap in CMC's coverage, not a reading of the market. Our own X Layer reads, through OKX's onchain data, show live pools and prices for the same tokens (for example MSTRx with about $580k in pools). We'd like to see CMC's DEX coverage of X Layer grow.
 
 ## Run the tests
 

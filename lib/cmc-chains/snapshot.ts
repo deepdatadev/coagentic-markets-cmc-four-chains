@@ -17,6 +17,8 @@ export const RULES: Rules = {
   minExitLiquidityUsd: MIN_EXIT_LIQUIDITY_USD,
   maxReferenceAgeMin: MAX_REFERENCE_AGE_MIN,
   maxDexPriceAgeH: MAX_DEX_PRICE_AGE_H,
+  minCoverageLiquidityUsd: 1_000,
+  maxCoverageAgeH: 7 * 24,
 };
 
 export interface ChainCell extends ChainVerdictOut {

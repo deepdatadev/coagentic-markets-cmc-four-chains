@@ -5,8 +5,11 @@
 //           chain is too far from the real share;
 //   WAIT:   every check passes but the real share isn't trading, so a fair price can't be proven;
 //   WATCH:  every check passes.
+//   NO_DATA: CoinMarketCap has no live DEX coverage of this token on this chain (no DEX price, a DEX price older
+//           than the coverage limit, or pools under the coverage floor). A gap in the data, not a reading of the
+//           market, so it's kept apart from REFUSE.
 
-export type ChainVerdict = "REFUSE" | "WAIT" | "WATCH";
+export type ChainVerdict = "REFUSE" | "WAIT" | "WATCH" | "NO_DATA";
 
 export interface Rules {
   maxPremiumPct: number;
@@ -14,6 +17,10 @@ export interface Rules {
   minExitLiquidityUsd: number;
   maxReferenceAgeMin: number;
   maxDexPriceAgeH: number;
+  /** Below this much in pools, CMC isn't really covering the token on that chain. */
+  minCoverageLiquidityUsd: number;
+  /** A DEX price older than this means CMC has stopped tracking the token there. */
+  maxCoverageAgeH: number;
 }
 
 export interface ChainReadings {
@@ -53,7 +60,7 @@ export interface ChainVerdictOut {
 }
 
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
-const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1000)}k`);
+const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`);
 
 export function chainVerdict(chainName: string, r: ChainReadings, rules: Rules): ChainVerdictOut {
   const dexAgeH = r.dexPriceAt == null ? null : (r.nowMs - r.dexPriceAt) / 3_600_000;
@@ -111,6 +118,21 @@ export function chainVerdict(chainName: string, r: ChainReadings, rules: Rules):
 
   const out = (verdict: ChainVerdict, reason: string): ChainVerdictOut => ({ verdict, reason, premiumPct, sourceSpreadPct, checks });
 
+  const covered =
+    r.dexPrice != null &&
+    dexAgeH != null &&
+    dexAgeH <= rules.maxCoverageAgeH &&
+    r.dexLiquidityUsd != null &&
+    r.dexLiquidityUsd >= rules.minCoverageLiquidityUsd;
+  if (!covered) {
+    const why =
+      r.dexPrice == null
+        ? "no DEX price"
+        : dexAgeH != null && dexAgeH > rules.maxCoverageAgeH
+          ? `a DEX price ${Math.round(dexAgeH / 24)} days old`
+          : `${r.dexLiquidityUsd == null ? "no pool reading" : `${usd(r.dexLiquidityUsd)} in pools`}`;
+    return out("NO_DATA", `CoinMarketCap has no live DEX coverage of this token on ${chainName} (${why}). A gap in the data, not a reading of the market.`);
+  }
   if (!fresh) return out("REFUSE", "A reading is old or missing. Not eating old food.");
   if (agree === false) return out("REFUSE", `CMC's quote and the ${chainName} pools disagree by ${sourceSpreadPct!.toFixed(2)}%. Nobody can say what it's worth.`);
   if (liquid === false) return out("REFUSE", `Only ${usd(r.dexLiquidityUsd!)} in the ${chainName} pools. Too thin to get out.`);
