@@ -1,0 +1,13 @@
+{
+  "name": "coagentic-markets-cmc-four-chains",
+  "private": true,
+  "description": "One tokenized stock, four chains, read through CoinMarketCap: is it fairly priced on BNB Chain, X Layer, Solana and Robinhood Chain?",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "engines": { "node": ">=22.6" }
+}
