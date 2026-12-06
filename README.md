@@ -2,7 +2,7 @@
 
 **One tokenized stock, four chains, read through CoinMarketCap.** Is NVDA fairly priced right now on BNB Chain, X Layer, Solana or Robinhood Chain?
 
-Built for the **CoinMarketCap API Hackathon, Round 2** (December 2026) by CoAgentic Markets.
+Built for the **CoinMarketCap API Hackathon, Round 2** (December 2026) by **CoAgentic Catfooding**, the team behind Catfooding, winner of the CoinMarketCap × Atlas track at BNB Hack Bangkok (Nov 2026). It runs on the CoAgentic Markets engine.
 
 **Live:** https://tv.coagentic.markets/api/public/cmc-chains (public JSON, no key needed, refreshed every minute)
 
@@ -34,7 +34,7 @@ These are checks, not advice. Nothing here trades.
 
 ## Who it's for
 
-Agents and builders who need to know, before acting, whether a tokenized stock's on-chain price can be trusted, and on which chain. Catfooding, the CoinMarketCap × Atlas track winner at BNB Hack Bangkok (Nov 2026), runs on the CoAgentic Markets engine; its Catgents read these verdicts.
+Agents and builders who need to know, before acting, whether a tokenized stock's on-chain price can be trusted, and on which chain. Catfooding is a client of the same engine: its Catgents read these verdicts.
 
 ## What is new for this hackathon
 
